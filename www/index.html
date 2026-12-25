@@ -6,13 +6,18 @@
 <title>Din Bilgi Evi</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body {
-    margin: 0 auto;
-    max-width: 600px;
-    padding: 16px;
-    font: 17px system-ui, -apple-system, sans-serif;
+  html, body {
+    margin: 0;
+    padding: 0;
     background: #0b2a22;
     color: #fff;
+    font: 17px system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+  }
+  body {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 16px;
     text-align: center;
   }
   h1 {
@@ -24,11 +29,7 @@
     font-size: 26px;
     margin: 10px 0 18px;
   }
-  h1 img {
-    width: 36px;
-    height: 36px;
-    border-radius: 9px;
-  }
+  h1 svg { width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0; }
   button, select {
     display: block;
     width: 100%;
@@ -50,7 +51,60 @@
   td { padding: 10px 8px; border-bottom: 1px solid #2c5c49; font-size: 18px; }
   audio { width: 100%; margin: 12px 0; }
 
-  /* Instagram-style Splash Screen */
+  /* Elif Ba Stilleri */
+  #buyuk {
+    font-size: 112px;
+    line-height: 1.5;
+    background: linear-gradient(135deg, #f5d87e, #e8c76a);
+    color: #0b2a22;
+    border-radius: 22px;
+    margin: 10px 0;
+    font-weight: bold;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+    min-height: 170px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #ad { font-size: 22px; margin: 10px 0; color: #f5d87e; min-height: 30px; }
+  #har { display: flex; justify-content: center; gap: 8px; margin: 10px 0; flex-wrap: wrap; }
+  #har button { width: auto; padding: 12px 20px; margin: 0; font-size: 16px; }
+  #oyun { background: #1f6b4e; margin: 10px 0 16px; }
+  #izgara { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; direction: rtl; }
+  #izgara button {
+    font-size: 36px;
+    padding: 12px 4px;
+    margin: 0;
+    border: 1px solid #2c5c49;
+    border-radius: 14px;
+    background: #12402f;
+    color: #fff;
+  }
+  #izgara button:active { background: #1f6b4e; transform: scale(0.95); }
+
+  /* Kıble Pusulası Stilleri */
+  #d {
+    width: 260px;
+    height: 260px;
+    border: 6px solid #e8c76a;
+    border-radius: 50%;
+    margin: 22px auto;
+    position: relative;
+    background: radial-gradient(circle, #144030 0%, #0b2a22 100%);
+    transition: background 0.25s, box-shadow 0.25s;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.45);
+  }
+  #d.tamam {
+    background: radial-gradient(circle, #1f8a4c 0%, #0b4a2b 100%);
+    box-shadow: 0 0 32px rgba(31, 138, 76, 0.8);
+  }
+  #ok { position: absolute; inset: 0; font-size: 72px; transition: transform 0.15s ease-out; }
+  #ok span { display: block; margin-top: 14px; }
+  #yon { font-size: 22px; font-weight: 700; color: #e8c76a; min-height: 30px; margin: 12px 0 6px; }
+  #bilgi { font-size: 15px; color: #cfe3dc; margin: 4px 0; }
+  .warn { font-size: 13px; color: #a8c7bc; margin-top: 10px; line-height: 1.4; }
+
+  /* Instagram Tarzı Açılış Animasyonu (Splash) */
   #splash {
     position: fixed;
     inset: 0;
@@ -62,11 +116,7 @@
     z-index: 99999;
     transition: opacity 0.45s ease, visibility 0.45s ease;
   }
-  #splash.hide {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-  }
+  #splash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
   #splash-logo {
     width: 118px;
     height: 118px;
@@ -76,11 +126,11 @@
   #splash-title {
     margin-top: 18px;
     color: #e8c76a;
-    font-size: 22px;
+    font-size: 24px;
     font-weight: 700;
     letter-spacing: 0.8px;
     opacity: 0;
-    animation: fadeUp 0.6s ease 0.45s forwards;
+    animation: fadeUp 0.6s ease 0.4s forwards;
   }
   #splash-sub {
     position: fixed;
@@ -90,7 +140,7 @@
     letter-spacing: 1.5px;
     text-transform: uppercase;
     opacity: 0;
-    animation: fadeUp 0.6s ease 0.6s forwards;
+    animation: fadeUp 0.6s ease 0.55s forwards;
   }
   @keyframes igPop {
     0% { transform: scale(0.45); opacity: 0; }
@@ -103,7 +153,7 @@
     to { opacity: 1; transform: translateY(0); }
   }
 
-  /* Forced Location Permission Modal */
+  /* Zorunlu Konum İzni Modalı */
   #loc-modal {
     position: fixed;
     inset: 0;
@@ -127,7 +177,7 @@
   .loc-card h2 { color: #e8c76a; margin: 0 0 10px; font-size: 21px; }
   .loc-card p { font-size: 15px; line-height: 1.5; color: #dbece6; margin: 0 0 18px; }
 
-  /* Instagram-style Exit Toast */
+  /* Çift Geri Tuşu Çıkış Uyarısı */
   #exit-toast {
     position: fixed;
     left: 50%;
@@ -152,7 +202,31 @@
 
 <!-- Açılış Animasyonu (Splash) -->
 <div id="splash">
-  <img id="splash-logo" src="icon.svg" alt="Din Bilgi Evi Logo">
+  <svg id="splash-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+    <defs>
+      <radialGradient id="sBg" cx="50%" cy="40%" r="70%">
+        <stop offset="0%" stop-color="#144d38"/>
+        <stop offset="100%" stop-color="#061b15"/>
+      </radialGradient>
+      <linearGradient id="sGold" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fff0a6"/>
+        <stop offset="50%" stop-color="#e8c76a"/>
+        <stop offset="100%" stop-color="#b88928"/>
+      </linearGradient>
+    </defs>
+    <rect width="512" height="512" rx="112" fill="url(#sBg)"/>
+    <circle cx="256" cy="256" r="218" fill="none" stroke="url(#sGold)" stroke-width="3" stroke-opacity="0.35"/>
+    <g transform="translate(256,256)" opacity="0.22">
+      <rect x="-132" y="-132" width="264" height="264" rx="18" fill="none" stroke="url(#sGold)" stroke-width="6"/>
+      <rect x="-132" y="-132" width="264" height="264" rx="18" fill="none" stroke="url(#sGold)" stroke-width="6" transform="rotate(45)"/>
+    </g>
+    <path d="M 288 130 A 96 96 0 1 0 342 292 A 76 76 0 1 1 288 130 Z" fill="url(#sGold)"/>
+    <polygon points="338,162 346,184 370,184 351,198 358,220 338,206 318,220 325,198 306,184 330,184" fill="url(#sGold)"/>
+    <path d="M 156 382 L 156 332 Q 156 290 256 290 Q 356 290 356 332 L 356 382 Z" fill="#0b2a22" stroke="url(#sGold)" stroke-width="5"/>
+    <path d="M 218 382 L 218 345 Q 256 318 294 345 L 294 382 Z" fill="url(#sGold)" opacity="0.88"/>
+    <circle cx="256" cy="274" r="7" fill="url(#sGold)"/>
+    <line x1="136" y1="386" x2="376" y2="386" stroke="url(#sGold)" stroke-width="6" stroke-linecap="round"/>
+  </svg>
   <div id="splash-title">Din Bilgi Evi</div>
   <div id="splash-sub">İlim • İbadet • Kıble</div>
 </div>
@@ -167,19 +241,29 @@
   </div>
 </div>
 
-<h1><img src="icon.svg" alt=""> Din Bilgi Evi</h1>
+<h1>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+    <rect width="512" height="512" rx="112" fill="#12402f" stroke="#e8c76a" stroke-width="18"/>
+    <path d="M 288 130 A 96 96 0 1 0 342 292 A 76 76 0 1 1 288 130 Z" fill="#e8c76a"/>
+    <polygon points="338,162 346,184 370,184 351,198 358,220 338,206 318,220 325,198 306,184 330,184" fill="#e8c76a"/>
+    <path d="M 156 382 L 156 332 Q 156 290 256 290 Q 356 290 356 332 L 356 382 Z" fill="#0b2a22" stroke="#e8c76a" stroke-width="8"/>
+  </svg>
+  Din Bilgi Evi
+</h1>
 <button id="back" hidden>← Ana sayfa</button>
 <main id="app"></main>
-<div id="exit-toast">Çıkmak için tekrar geri tuşuna basın</div>
+<div id="exit-toast">Çıkmak istediğinize emin misiniz? Tekrar basın.</div>
 
 <script>
 const $=s=>document.querySelector(s), app=$('#app');
+let stopCompass = ()=>{};
 
-// ---- Splash Screen (Her açılışta 1.8 sn sonra gizlenir) ----
+// ---- Açılış Animasyonu ----
 setTimeout(()=>{
-  $('#splash')?.classList.add('hide');
+  const sp = $('#splash');
+  if(sp) sp.classList.add('hide');
   checkLocationPermission();
-}, 1850);
+}, 1750);
 
 // ---- Zorunlu Konum İzni Kontrolü ----
 function checkLocationPermission(){
@@ -190,9 +274,7 @@ function checkLocationPermission(){
         $('#loc-modal').classList.add('show');
       }
       res.onchange = ()=>{
-        if(res.state === 'granted'){
-          $('#loc-modal').classList.remove('show');
-        }
+        if(res.state === 'granted') $('#loc-modal').classList.remove('show');
       };
     }).catch(()=>{
       $('#loc-modal').classList.add('show');
@@ -220,7 +302,7 @@ $('#loc-exit-btn').onclick = ()=>{
   showToast('Konum izni olmadan bazı özellikler çalışmaz.');
 };
 
-// ---- Çift Geri Tuşu ile Çıkış (Instagram tarzı) ----
+// ---- Çift Geri Tuşu ile Çıkış ----
 let lastBackPress = 0;
 function showToast(msg){
   const t = $('#exit-toast');
@@ -249,13 +331,11 @@ function handleBackPress(){
   }
 }
 
-// Capacitor Android donanım geri tuşu
 document.addEventListener('DOMContentLoaded', ()=>{
   if(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App){
     window.Capacitor.Plugins.App.addListener('backButton', handleBackPress);
   }
 });
-// Cordova / WebView yedek
 document.addEventListener('backbutton', e=>{
   e.preventDefault();
   handleBackPress();
@@ -326,15 +406,16 @@ function makeQuestions(s){
   return out;
 }
 
-function page(html){ app.innerHTML=html; $('#back').hidden=false; }
+function page(html){ stopCompass(); app.innerHTML=html; $('#back').hidden=false; }
 
 function home(){
+  stopCompass();
   $('#back').hidden=true;
   app.innerHTML='';
   const items = [
     ['🕐 Namaz Vakti', times],
-    ['🧭 Kıble Bulucu', ()=>{ location.href='kible.html'; }],
-    ['📖 Elif Ba Öğreniyorum', ()=>{ location.href='elifba.html'; }],
+    ['🧭 Kıble Bulucu', qibla],
+    ['📖 Elif Ba Öğreniyorum', elifba],
     ['🎧 Kur’an Dinle', quran],
     ['📚 Cüz Dinle', juz],
     ['❓ Dini Bulmaca', quiz]
@@ -347,6 +428,134 @@ function home(){
     });
     app.append(b);
   });
+}
+
+// ---- Elif Ba (Tek index.html içinde) ----
+function elifba(){
+  page(`
+    <h2>📖 Elif Ba Öğreniyorum</h2>
+    <div id="buyuk" lang="ar"></div>
+    <h3 id="ad" aria-live="polite"></h3>
+    <div id="har"></div>
+    <button id="oyun">🎮 Oyun: Harfi Bul</button>
+    <div id="izgara"></div>
+  `);
+  const H="ا Elif أَلِف,ب Be بَاء,ت Te تَاء,ث Se ثَاء,ج Cim جِيم,ح Ha حَاء,خ Hı خَاء,د Dal دَال,ذ Zel ذَال,ر Ra رَاء,ز Ze زَاي,س Sin سِين,ش Şın شِين,ص Sad صَاد,ض Dad ضَاد,ط Tı طَاء,ظ Zı ظَاء,ع Ayın عَيْن,غ Gayın غَيْن,ف Fe فَاء,ق Kaf قَاف,ك Kef كَاف,ل Lam لَام,م Mim مِيم,ن Nun نُون,و Vav وَاو,ه He هَاء,لا Lamelif لَامْ‌أَلِف,ي Ye يَاء".split(",").map(x=>x.split(" "));
+  const el=id=>document.getElementById(id);
+  let secili=H[0], soru=null;
+  function oku(m){
+    if(!window.speechSynthesis)return;
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(m);
+    u.lang="ar-SA";
+    u.rate=0.7;
+    speechSynthesis.speak(u);
+  }
+  function goster(h){
+    secili=h;
+    el("buyuk").textContent=h[0];
+    el("ad").textContent=h[1];
+  }
+  H.forEach(h=>{
+    const b=document.createElement("button");
+    b.textContent=h[0];
+    b.setAttribute("aria-label",h[1]);
+    b.onclick=()=>{
+      if(soru){
+        if(h===soru){ el("ad").textContent="Aferin! ⭐"; oku(h[2]); soru=null; }
+        else el("ad").textContent=`Tekrar dene: ${soru[1]} harfi`;
+        return;
+      }
+      goster(h); oku(h[2]); window.scrollTo({top:0,behavior:"smooth"});
+    };
+    el("izgara").append(b);
+  });
+  [["Üstün","\u064E"],["Esre","\u0650"],["Ötre","\u064F"]].forEach(([ad,im])=>{
+    const b=document.createElement("button");
+    b.textContent=ad;
+    b.onclick=()=>{
+      if(soru||secili[0]==="ا"||secili[0]==="لا")return;
+      const s=secili[0]+im;
+      el("buyuk").textContent=s;
+      el("ad").textContent=`${secili[1]}, ${ad.toLocaleLowerCase("tr")}`;
+      oku(s);
+    };
+    el("har").append(b);
+  });
+  el("oyun").onclick=()=>{
+    soru=H[Math.floor(Math.random()*H.length)];
+    el("buyuk").textContent="❓";
+    el("ad").textContent=`${soru[1]} harfini bul`;
+    el("ad").scrollIntoView({behavior:"smooth"});
+  };
+  goster(H[0]);
+}
+
+// ---- Kıble Bulucu (Tek index.html içinde) ----
+function qibla(){
+  page(`
+    <h2>🧭 Kıble Bulucu</h2>
+    <p style="font-size:14px;color:#cfe3dc">Telefonu yere paralel (düz) tut. Metalden ve mıknatıslı kılıftan uzak dur.</p>
+    <button id="qibla-btn">Kıbleyi Bul / Yenile</button>
+    <div id="d"><div id="ok"><span>🕋</span></div></div>
+    <p id="yon" aria-live="polite"></p>
+    <p id="bilgi"></p>
+    <p class="warn">Pusula saparsa telefonu havada 8 (sekiz) çizer gibi yavaşça çevirerek kalibre et.</p>
+  `);
+  const el=id=>document.getElementById(id);
+  let kible=null, sapma=0, geldi=false;
+  function aci(la,lo){
+    const r=Math.PI/180, f=la*r, k=21.4225*r, d=(39.8262-lo)*r;
+    return (Math.atan2(Math.sin(d), Math.cos(f)*Math.tan(k)-Math.sin(f)*Math.cos(d))/r + 360) % 360;
+  }
+  function don(e){
+    let h=null;
+    if(typeof e.webkitCompassHeading==="number") h=e.webkitCompassHeading;
+    else if(e.absolute && e.alpha!==null) h=360-e.alpha;
+    else if(e.alpha!==null && !geldi) h=360-e.alpha;
+    if(h===null || kible===null) return;
+    geldi=true;
+    h=(h + ((screen.orientation && screen.orientation.angle) || 0) + sapma + 360) % 360;
+    const fark=((kible - h + 540) % 360) - 180;
+    if(el("ok")) el("ok").style.transform=`rotate(${fark}deg)`;
+    const t=Math.abs(fark)<5;
+    if(el("d")) el("d").className=t?"tamam":"";
+    if(el("yon")) el("yon").textContent=t?"✅ Kıble tam karşında!":`${Math.round(Math.abs(fark))}° ${fark>0?"sağa":"sola"} dön`;
+  }
+  async function baslat(){
+    try{
+      if(window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission){
+        if(await DeviceOrientationEvent.requestPermission()!=="granted"){
+          if(el("yon")) el("yon").textContent="Pusula izni verilmedi.";
+          return;
+        }
+      }
+    }catch(x){
+      if(el("yon")) el("yon").textContent="Pusula izni alınamadı.";
+      return;
+    }
+    if(el("yon")) el("yon").textContent="Konum alınıyor…";
+    navigator.geolocation.getCurrentPosition(p=>{
+      const {latitude:la, longitude:lo}=p.coords;
+      kible=aci(la,lo);
+      sapma=(la>35.8 && la<42.2 && lo>25.6 && lo<44.9) ? 6 : 0;
+      if(el("bilgi")) el("bilgi").textContent=`Kıble açısı: kuzeyden saat yönünde ${Math.round(kible)}°`;
+      if(el("yon")) el("yon").textContent="Telefonu yavaşça çevir";
+      addEventListener("deviceorientationabsolute", don);
+      addEventListener("deviceorientation", don);
+      stopCompass = ()=>{
+        removeEventListener("deviceorientationabsolute", don);
+        removeEventListener("deviceorientation", don);
+      };
+      setTimeout(()=>{
+        if(!geldi && el("yon")) el("yon").textContent="Bu cihazda pusula okunamadı. Yukarıdaki açıyı bir pusulayla kullan.";
+      }, 3500);
+    }, ()=>{
+      if(el("yon")) el("yon").textContent="Konum alınamadı. Lütfen konum iznini ve GPS'i aç.";
+    }, {enableHighAccuracy:true, timeout:15000});
+  }
+  el("qibla-btn").onclick = baslat;
+  baslat();
 }
 
 const where=()=>new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(p=>ok(p.coords),no,{enableHighAccuracy:true,timeout:20000}));
