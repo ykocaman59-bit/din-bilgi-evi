@@ -1,1 +1,422 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Din Bilgi Evi</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0 auto;
+    max-width: 600px;
+    padding: 16px;
+    font: 17px system-ui, -apple-system, sans-serif;
+    background: #0b2a22;
+    color: #fff;
+    text-align: center;
+  }
+  h1 {
+    color: #e8c76a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-size: 26px;
+    margin: 10px 0 18px;
+  }
+  h1 img {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+  }
+  button, select {
+    display: block;
+    width: 100%;
+    margin: 10px 0;
+    padding: 15px;
+    border-radius: 12px;
+    border: 1px solid #e8c76a;
+    background: #12402f;
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.1s, background 0.15s;
+  }
+  button:active { transform: scale(0.98); background: #1a543f; }
+  button.ok { background: #1f8a4c; }
+  button.no { background: #a33; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+  td { padding: 10px 8px; border-bottom: 1px solid #2c5c49; font-size: 18px; }
+  audio { width: 100%; margin: 12px 0; }
 
+  /* Instagram-style Splash Screen */
+  #splash {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at 50% 45%, #164e3a 0%, #071d16 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 99999;
+    transition: opacity 0.45s ease, visibility 0.45s ease;
+  }
+  #splash.hide {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  #splash-logo {
+    width: 118px;
+    height: 118px;
+    animation: igPop 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    filter: drop-shadow(0 0 22px rgba(232, 199, 106, 0.45));
+  }
+  #splash-title {
+    margin-top: 18px;
+    color: #e8c76a;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    opacity: 0;
+    animation: fadeUp 0.6s ease 0.45s forwards;
+  }
+  #splash-sub {
+    position: fixed;
+    bottom: 34px;
+    color: #9ec0b4;
+    font-size: 13px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    opacity: 0;
+    animation: fadeUp 0.6s ease 0.6s forwards;
+  }
+  @keyframes igPop {
+    0% { transform: scale(0.45); opacity: 0; }
+    55% { transform: scale(1.08); opacity: 1; }
+    75% { transform: scale(0.96); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Forced Location Permission Modal */
+  #loc-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 20, 15, 0.94);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 9000;
+  }
+  #loc-modal.show { display: flex; }
+  .loc-card {
+    background: #12402f;
+    border: 1.5px solid #e8c76a;
+    border-radius: 18px;
+    padding: 24px 20px;
+    max-width: 360px;
+    width: 100%;
+    box-shadow: 0 12px 36px rgba(0,0,0,0.6);
+  }
+  .loc-card h2 { color: #e8c76a; margin: 0 0 10px; font-size: 21px; }
+  .loc-card p { font-size: 15px; line-height: 1.5; color: #dbece6; margin: 0 0 18px; }
+
+  /* Instagram-style Exit Toast */
+  #exit-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 28px;
+    transform: translateX(-50%) translateY(20px);
+    background: rgba(15, 25, 22, 0.96);
+    color: #fff;
+    border: 1px solid #e8c76a;
+    padding: 11px 20px;
+    border-radius: 26px;
+    font-size: 14px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s, transform 0.25s;
+    z-index: 99999;
+    white-space: nowrap;
+  }
+  #exit-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- Açılış Animasyonu (Splash) -->
+<div id="splash">
+  <img id="splash-logo" src="icon.svg" alt="Din Bilgi Evi Logo">
+  <div id="splash-title">Din Bilgi Evi</div>
+  <div id="splash-sub">İlim • İbadet • Kıble</div>
+</div>
+
+<!-- Zorunlu Konum İzni Modalı -->
+<div id="loc-modal">
+  <div class="loc-card">
+    <h2>📍 Konum İzni Gerekli</h2>
+    <p>Namaz vakitlerini ve kıble yönünü doğru hesaplayabilmemiz için lütfen cihazınızın konum (GPS) iznini aktif edin.</p>
+    <button id="loc-allow-btn">Konumu Aktif Et ve İzin Ver</button>
+    <button id="loc-exit-btn" style="background:#5c2424;border-color:#d98b8b;">Şimdi Değil</button>
+  </div>
+</div>
+
+<h1><img src="icon.svg" alt=""> Din Bilgi Evi</h1>
+<button id="back" hidden>← Ana sayfa</button>
+<main id="app"></main>
+<div id="exit-toast">Çıkmak için tekrar geri tuşuna basın</div>
+
+<script>
+const $=s=>document.querySelector(s), app=$('#app');
+
+// ---- Splash Screen (Her açılışta 1.8 sn sonra gizlenir) ----
+setTimeout(()=>{
+  $('#splash')?.classList.add('hide');
+  checkLocationPermission();
+}, 1850);
+
+// ---- Zorunlu Konum İzni Kontrolü ----
+function checkLocationPermission(){
+  if(!navigator.geolocation) return;
+  if(navigator.permissions && navigator.permissions.query){
+    navigator.permissions.query({name:'geolocation'}).then(res=>{
+      if(res.state !== 'granted'){
+        $('#loc-modal').classList.add('show');
+      }
+      res.onchange = ()=>{
+        if(res.state === 'granted'){
+          $('#loc-modal').classList.remove('show');
+        }
+      };
+    }).catch(()=>{
+      $('#loc-modal').classList.add('show');
+    });
+  } else {
+    $('#loc-modal').classList.add('show');
+  }
+}
+
+$('#loc-allow-btn').onclick = ()=>{
+  navigator.geolocation.getCurrentPosition(
+    ()=>{
+      $('#loc-modal').classList.remove('show');
+      showToast('Konum aktif edildi ✓');
+    },
+    ()=>{
+      showToast('Konum alınamadı. Lütfen ayarlardan izni açın.');
+    },
+    {enableHighAccuracy:true, timeout:10000}
+  );
+};
+
+$('#loc-exit-btn').onclick = ()=>{
+  $('#loc-modal').classList.remove('show');
+  showToast('Konum izni olmadan bazı özellikler çalışmaz.');
+};
+
+// ---- Çift Geri Tuşu ile Çıkış (Instagram tarzı) ----
+let lastBackPress = 0;
+function showToast(msg){
+  const t = $('#exit-toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(()=>t.classList.remove('show'), 2000);
+}
+
+function handleBackPress(){
+  if(!$('#back').hidden){
+    document.querySelector('audio')?.pause();
+    home();
+    return;
+  }
+  const now = Date.now();
+  if(now - lastBackPress < 2000){
+    if(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App){
+      window.Capacitor.Plugins.App.exitApp();
+    } else if(navigator.app && navigator.app.exitApp){
+      navigator.app.exitApp();
+    }
+  } else {
+    lastBackPress = now;
+    showToast('Çıkmak istediğinize emin misiniz? Tekrar basın.');
+  }
+}
+
+// Capacitor Android donanım geri tuşu
+document.addEventListener('DOMContentLoaded', ()=>{
+  if(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App){
+    window.Capacitor.Plugins.App.addListener('backButton', handleBackPress);
+  }
+});
+// Cordova / WebView yedek
+document.addEventListener('backbutton', e=>{
+  e.preventDefault();
+  handleBackPress();
+}, false);
+
+// ---- Uygulama Verileri ----
+const names='Fâtiha,Bakara,Âl-i İmrân,Nisâ,Mâide,En’âm,A’râf,Enfâl,Tevbe,Yûnus,Hûd,Yûsuf,Ra’d,İbrâhîm,Hicr,Nahl,İsrâ,Kehf,Meryem,Tâhâ,Enbiyâ,Hac,Mü’minûn,Nûr,Furkân,Şuarâ,Neml,Kasas,Ankebût,Rûm,Lokmân,Secde,Ahzâb,Sebe’,Fâtır,Yâsîn,Sâffât,Sâd,Zümer,Mü’min,Fussilet,Şûrâ,Zuhruf,Duhân,Câsiye,Ahkâf,Muhammed,Fetih,Hucurât,Kâf,Zâriyât,Tûr,Necm,Kamer,Rahmân,Vâkıa,Hadîd,Mücâdele,Haşr,Mümtehine,Saf,Cuma,Münâfikûn,Teğâbün,Talâk,Tahrîm,Mülk,Kalem,Hâkka,Meâric,Nûh,Cin,Müzzemmil,Müddessir,Kıyâme,İnsân,Mürselât,Nebe’,Nâziât,Abese,Tekvîr,İnfitâr,Mutaffifîn,İnşikâk,Burûc,Târık,A’lâ,Gâşiye,Fecr,Beled,Şems,Leyl,Duhâ,İnşirâh,Tîn,Alak,Kadir,Beyyine,Zilzâl,Âdiyât,Kâria,Tekâsür,Asr,Hümeze,Fîl,Kureyş,Mâûn,Kevser,Kâfirûn,Nasr,Tebbet,İhlâs,Felak,Nâs'.split(',');
+const general=`İslam'ın şartı kaçtır?|5|4|6|7
+İmanın şartı kaçtır?|6|5|4|7
+Günde kaç vakit farz namaz vardır?|5|3|4|6
+Oruç hangi ayda farzdır?|Ramazan|Şaban|Recep|Muharrem
+Kur'an kaç sureden oluşur?|114|104|124|99
+Kur'an kaç cüzdür?|30|20|40|60
+İlk peygamber kimdir?|Hz. Âdem|Hz. Nûh|Hz. İbrâhîm|Hz. İdrîs
+Son peygamber kimdir?|Hz. Muhammed|Hz. Îsâ|Hz. Mûsâ|Hz. Yahyâ
+Kur'an hangi dilde indirilmiştir?|Arapça|İbranice|Farsça|Süryanice
+Müslümanların kıblesi neresidir?|Kâbe|Mescid-i Nebevî|Mescid-i Aksâ|Sevr Mağarası
+Tevrat hangi peygambere verildi?|Hz. Mûsâ|Hz. Dâvûd|Hz. Îsâ|Hz. İbrâhîm
+Zebur hangi peygambere verildi?|Hz. Dâvûd|Hz. Mûsâ|Hz. Süleyman|Hz. Îsâ
+İncil hangi peygambere verildi?|Hz. Îsâ|Hz. Mûsâ|Hz. Dâvûd|Hz. Yahyâ
+Vahiy getiren melek hangisidir?|Cebrâil|Mîkâil|İsrâfil|Azrâil
+Sûra üfleyecek melek hangisidir?|İsrâfil|Cebrâil|Mîkâil|Münker
+Peygamberimiz hangi şehirde doğdu?|Mekke|Medine|Tâif|Kudüs
+Peygamberimizin annesinin adı nedir?|Âmine|Hatice|Halîme|Fâtıma
+Peygamberimizin babasının adı nedir?|Abdullah|Abdülmuttalib|Ebû Tâlib|Hamza
+Peygamberimizin sütannesi kimdir?|Halîme|Âmine|Ümmü Eymen|Safiyye
+İlk halife kimdir?|Hz. Ebû Bekir|Hz. Ömer|Hz. Osman|Hz. Ali
+İkinci halife kimdir?|Hz. Ömer|Hz. Ebû Bekir|Hz. Ali|Hz. Osman
+Üçüncü halife kimdir?|Hz. Osman|Hz. Ömer|Hz. Ali|Hz. Hamza
+Dördüncü halife kimdir?|Hz. Ali|Hz. Osman|Hz. Ömer|Hz. Bilâl
+İlk müezzin kimdir?|Hz. Bilâl|Hz. Ali|Hz. Zeyd|Hz. Enes
+Zekât oranı para için genellikle kaçtır?|Kırkta bir|Onda bir|Yirmide bir|Beşte bir
+Hac hangi ayda yapılır?|Zilhicce|Ramazan|Şevval|Safer
+Kadir Gecesi hangi aydadır?|Ramazan|Recep|Şaban|Muharrem
+Hicret nereden nereye yapıldı?|Mekke'den Medine'ye|Medine'den Mekke'ye|Mekke'den Tâif'e|Medine'den Kudüs'e
+Gemi yapmasıyla bilinen peygamber kimdir?|Hz. Nûh|Hz. Hûd|Hz. Yûnus|Hz. Lût
+Balığın yuttuğu peygamber kimdir?|Hz. Yûnus|Hz. Eyyûb|Hz. Yûsuf|Hz. Sâlih
+Sabrıyla bilinen peygamber kimdir?|Hz. Eyyûb|Hz. Zekeriyyâ|Hz. Şuayb|Hz. Hârûn
+Kâbe'yi oğluyla yükselten peygamber kimdir?|Hz. İbrâhîm|Hz. Âdem|Hz. Yâkûb|Hz. Mûsâ
+Sabah namazının farzı kaç rekâttır?|2|3|4|1
+Öğle namazının farzı kaç rekâttır?|4|2|3|6
+Akşam namazının farzı kaç rekâttır?|3|2|4|5
+Yatsı namazının farzı kaç rekâttır?|4|2|3|5
+Abdestin Hanefî mezhebine göre farzı kaçtır?|4|3|5|6
+Guslün Hanefî mezhebine göre farzı kaçtır?|3|2|4|5
+Teyemmüm neyle yapılır?|Temiz toprak|Gül suyu|Yaprak|Kumaş
+Besmelesiz başlayan sure hangisidir?|Tevbe|Enfâl|Yâsîn|Mülk
+Kur'an'ın en uzun suresi hangisidir?|Bakara|Nisâ|Âl-i İmrân|A’râf
+Kur'an'ın en kısa suresi hangisidir?|Kevser|İhlâs|Asr|Nasr
+İlk inen ayetler hangi suredendir?|Alak|Fâtiha|Müddessir|Kalem
+İlk vahiy nerede geldi?|Hira Mağarası|Sevr Mağarası|Arafat|Uhud
+Ramazan ayı sonunda hangi bayram kutlanır?|Ramazan Bayramı|Kurban Bayramı|Mevlid|Aşure`.split('\n').map(l=>{const [q,...o]=l.split('|');return{q,o}});
+
+const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const get=async u=>{const r=await fetch(u);if(!r.ok)throw 0;return (await r.json()).data};
+
+function makeQuestions(s){
+  const out=[...general], all=s.map((x,i)=>i);
+  const pick=(c,ok)=>[c,...mix([...new Set(ok)].filter(v=>v!==c)).slice(0,3)];
+  s.forEach((x,i)=>{
+    const n=names[i]+' suresi';
+    out.push({q:n+' Kur’an’da kaçıncı suredir?',o:pick(i+1,all.map(j=>j+1))});
+    out.push({q:(i+1)+'. sure hangisidir?',o:pick(names[i],names)});
+    out.push({q:n+' kaç ayettir?',o:pick(x.numberOfAyahs,s.map(y=>y.numberOfAyahs))});
+    const m=x.revelationType, place=m==='Meccan'?'Mekke':'Medine';
+    out.push({q:`Hangisi ${place} döneminde inmiştir? (${i+1}. soru grubu)`,o:pick(names[i],names.filter((_,j)=>s[j].revelationType!==m))});
+  });
+  return out;
+}
+
+function page(html){ app.innerHTML=html; $('#back').hidden=false; }
+
+function home(){
+  $('#back').hidden=true;
+  app.innerHTML='';
+  const items = [
+    ['🕐 Namaz Vakti', times],
+    ['🧭 Kıble Bulucu', ()=>{ location.href='kible.html'; }],
+    ['📖 Elif Ba Öğreniyorum', ()=>{ location.href='elifba.html'; }],
+    ['🎧 Kur’an Dinle', quran],
+    ['📚 Cüz Dinle', juz],
+    ['❓ Dini Bulmaca', quiz]
+  ];
+  items.forEach(([t,f])=>{
+    const b=document.createElement('button');
+    b.textContent=t;
+    b.onclick=()=>Promise.resolve(f()).catch(()=>{
+      app.innerHTML='<p>Yüklenemedi. İnterneti ve konum iznini kontrol edip tekrar dene.</p>';
+    });
+    app.append(b);
+  });
+}
+
+const where=()=>new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(p=>ok(p.coords),no,{enableHighAccuracy:true,timeout:20000}));
+
+async function times(){
+  page('Konum alınıyor…');
+  const c=await where();
+  const d=await get(`https://api.aladhan.com/v1/timings?latitude=${c.latitude}&longitude=${c.longitude}&method=13`);
+  page('<h2>Bugünün Vakitleri</h2><table>'+[['İmsak','Fajr'],['Güneş','Sunrise'],['Öğle','Dhuhr'],['İkindi','Asr'],['Akşam','Maghrib'],['Yatsı','Isha']].map(([a,k])=>`<tr><td>${a}</td><td><strong>${d.timings[k]}</strong></td></tr>`).join('')+'</table><small>Diyanet yöntemiyle hesaplanır; resmî takvimden birkaç dakika farklı olabilir.</small>');
+}
+
+function list(title,labels){
+  page(`<h2>${title}</h2><select id="sel"><option value="">Seç…</option>${labels.map((l,i)=>`<option value="${i+1}">${l}</option>`).join('')}</select><audio id="au" controls></audio><p id="info"></p>`);
+}
+const play=u=>{$('#au').src=u;$('#au').play().catch(()=>{})};
+
+async function quran(){
+  list('Kur’an Dinle', names.map((n,i)=>i+1+'. '+n));
+  $('#sel').onchange=e=>{if(e.target.value)play(`https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/${e.target.value}.mp3`)};
+  $('#au').onerror=()=>$('#info').textContent='Ses yüklenemedi, interneti kontrol et.';
+}
+
+async function juz(){
+  list('Cüz Dinle', Array.from({length:30},(_,i)=>i+1+'. Cüz'));
+  $('#sel').onchange=async e=>{
+    const n=e.target.value; if(!n) return;
+    const au=$('#au'), info=$('#info');
+    au.pause(); info.textContent='Yükleniyor…';
+    try{
+      const a=(await get(`https://api.alquran.cloud/v1/juz/${n}/ar.alafasy`)).ayahs;
+      if($('#sel')?.value!==n) return;
+      let i=0;
+      const next=()=>{info.textContent=`Ayet ${i+1} / ${a.length}`; play(a[i].audio)};
+      au.onended=()=>{if(++i<a.length) next()};
+      next();
+    }catch(x){info.textContent='Cüz yüklenemedi.'}
+  };
+}
+
+let bank;
+async function quiz(){
+  page('Sorular hazırlanıyor…');
+  bank=bank||mix(makeQuestions(await get('https://api.alquran.cloud/v1/surah')));
+  let i=0, score=0;
+  const show=()=>{
+    if(i>=bank.length) return page(`<h2>Bitti: ${score} / ${bank.length}</h2>`);
+    const {q,o}=bank[i];
+    page(`<p>Soru ${i+1} / ${bank.length} · Doğru: ${score}</p><h3>${q.replace(/ \(\d+\. soru grubu\)/,'')}</h3>`);
+    let done=false; const opts=mix([...o]);
+    const bs=opts.map((v,j)=>{
+      const b=document.createElement('button');
+      b.textContent='ABCD'[j]+') '+v;
+      b.onclick=()=>{
+        if(done) return; done=true;
+        const ok=v===o[0]; if(ok) score++; else b.className='no';
+        bs[opts.indexOf(o[0])].className='ok';
+        const n=document.createElement('button');
+        n.textContent='Sonraki →';
+        n.onclick=()=>{i++;show()};
+        app.append(n);
+      };
+      app.append(b);
+      return b;
+    });
+  };
+  show();
+}
+
+$('#back').onclick=()=>{document.querySelector('audio')?.pause();home()};
+home();
+</script>
+</body>
+</html>

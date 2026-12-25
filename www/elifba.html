@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Elif Ba Öğreniyorum - Din Bilgi Evi</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: system-ui, -apple-system, sans-serif;
+    text-align: center;
+    margin: 0 auto;
+    max-width: 600px;
+    padding: 16px;
+    background: #0b2a22;
+    color: #fff;
+  }
+  a.back-btn {
+    display: block;
+    width: 100%;
+    margin: 0 0 12px;
+    padding: 14px;
+    border-radius: 12px;
+    border: 1px solid #e8c76a;
+    background: #12402f;
+    color: #e8c76a;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 16px;
+  }
+  h1 { color: #e8c76a; margin: 8px 0 14px; font-size: 24px; }
+  #buyuk {
+    font-size: 112px;
+    line-height: 1.5;
+    background: linear-gradient(135deg, #f5d87e, #e8c76a);
+    color: #0b2a22;
+    border-radius: 22px;
+    margin: 10px 0;
+    font-weight: bold;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+    min-height: 170px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #ad {
+    font-size: 22px;
+    margin: 10px 0;
+    color: #f5d87e;
+    min-height: 30px;
+  }
+  #har {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin: 10px 0;
+    flex-wrap: wrap;
+  }
+  #har button, #oyun {
+    font-size: 16px;
+    padding: 12px 18px;
+    border: 1px solid #e8c76a;
+    border-radius: 12px;
+    background: #12402f;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  #oyun {
+    width: 100%;
+    background: #1f6b4e;
+    margin: 8px 0 16px;
+  }
+  #izgara {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    direction: rtl;
+  }
+  #izgara button {
+    font-size: 36px;
+    padding: 12px 4px;
+    border: 1px solid #2c5c49;
+    border-radius: 14px;
+    background: #12402f;
+    color: #fff;
+    cursor: pointer;
+    transition: transform 0.1s, background 0.15s;
+  }
+  #izgara button:active {
+    transform: scale(0.95);
+    background: #1f6b4e;
+  }
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%) translateY(20px);
+    background: rgba(15, 25, 22, 0.95);
+    color: #fff;
+    border: 1px solid #e8c76a;
+    padding: 10px 18px;
+    border-radius: 24px;
+    font-size: 14px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s, transform 0.25s;
+    z-index: 9999;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<a href="index.html" class="back-btn">← Ana sayfa</a>
+<h1>Elif Ba Öğreniyorum</h1>
+<div id="buyuk" lang="ar"></div>
+<h2 id="ad" aria-live="polite"></h2>
+<div id="har"></div>
+<button id="oyun">🎮 Oyun: Harfi Bul</button>
+<div id="izgara"></div>
+<div id="toast" class="toast"></div>
+
+<script>
+const H="ا Elif أَلِف,ب Be بَاء,ت Te تَاء,ث Se ثَاء,ج Cim جِيم,ح Ha حَاء,خ Hı خَاء,د Dal دَال,ذ Zel ذَال,ر Ra رَاء,ز Ze زَاي,س Sin سِين,ش Şın شِين,ص Sad صَاد,ض Dad ضَاد,ط Tı طَاء,ظ Zı ظَاء,ع Ayın عَيْن,غ Gayın غَيْن,ف Fe فَاء,ق Kaf قَاف,ك Kef كَاف,ل Lam لَام,م Mim مِيم,ن Nun نُون,و Vav وَاو,ه He هَاء,لا Lamelif لَامْ‌أَلِف,ي Ye يَاء".split(",").map(x=>x.split(" "));
+const $=id=>document.getElementById(id);
+let secili=H[0],soru=null;
+function oku(m){
+  if(!window.speechSynthesis)return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(m);
+  u.lang="ar-SA";
+  u.rate=0.7;
+  speechSynthesis.speak(u);
+}
+function goster(h){
+  secili=h;
+  $("buyuk").textContent=h[0];
+  $("ad").textContent=h[1];
+}
+H.forEach(h=>{
+  const b=document.createElement("button");
+  b.textContent=h[0];
+  b.setAttribute("aria-label",h[1]);
+  b.onclick=()=>{
+    if(soru){
+      if(h===soru){
+        $("ad").textContent="Aferin! ⭐";
+        oku(h[2]);
+        soru=null;
+      } else {
+        $("ad").textContent=`Tekrar dene: ${soru[1]} harfi`;
+      }
+      return;
+    }
+    goster(h);
+    oku(h[2]);
+    window.scrollTo({top:0,behavior:"smooth"});
+  };
+  $("izgara").append(b);
+});
+[["Üstün","\u064E"],["Esre","\u0650"],["Ötre","\u064F"]].forEach(([ad,im])=>{
+  const b=document.createElement("button");
+  b.textContent=ad;
+  b.onclick=()=>{
+    if(soru||secili[0]==="ا"||secili[0]==="لا")return;
+    const s=secili[0]+im;
+    $("buyuk").textContent=s;
+    $("ad").textContent=`${secili[1]}, ${ad.toLocaleLowerCase("tr")}`;
+    oku(s);
+  };
+  $("har").append(b);
+});
+$("oyun").onclick=()=>{
+  soru=H[Math.floor(Math.random()*H.length)];
+  $("buyuk").textContent="❓";
+  $("ad").textContent=`${soru[1]} harfini bul`;
+  $("ad").scrollIntoView({behavior:"smooth"});
+};
+goster(H[0]);
+</script>
+</body>
+</html>

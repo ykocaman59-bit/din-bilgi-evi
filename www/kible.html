@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Kıble Bulucu - Din Bilgi Evi</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: system-ui, -apple-system, sans-serif;
+    text-align: center;
+    margin: 0 auto;
+    max-width: 600px;
+    padding: 16px;
+    background: #0b2a22;
+    color: #fff;
+  }
+  a.back-btn {
+    display: block;
+    width: 100%;
+    margin: 0 0 12px;
+    padding: 14px;
+    border-radius: 12px;
+    border: 1px solid #e8c76a;
+    background: #12402f;
+    color: #e8c76a;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 16px;
+  }
+  h1 { color: #e8c76a; margin: 8px 0; font-size: 24px; }
+  p.desc { font-size: 14px; color: #cfe3dc; margin: 6px 0 16px; line-height: 1.4; }
+  button#b {
+    display: block;
+    width: 100%;
+    font-size: 18px;
+    font-weight: 600;
+    padding: 14px 20px;
+    border: 1px solid #e8c76a;
+    border-radius: 12px;
+    background: #1f6b4e;
+    color: #fff;
+    cursor: pointer;
+    margin: 8px 0;
+  }
+  #d {
+    width: 260px;
+    height: 260px;
+    border: 6px solid #e8c76a;
+    border-radius: 50%;
+    margin: 24px auto;
+    position: relative;
+    background: radial-gradient(circle, #144030 0%, #0b2a22 100%);
+    transition: background 0.25s, box-shadow 0.25s;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.45);
+  }
+  #d.tamam {
+    background: radial-gradient(circle, #1f8a4c 0%, #0b4a2b 100%);
+    box-shadow: 0 0 32px rgba(31, 138, 76, 0.8);
+  }
+  #ok {
+    position: absolute;
+    inset: 0;
+    font-size: 72px;
+    transition: transform 0.15s ease-out;
+  }
+  #ok span {
+    display: block;
+    margin-top: 12px;
+  }
+  #yon {
+    font-size: 22px;
+    font-weight: 700;
+    color: #e8c76a;
+    min-height: 30px;
+    margin: 12px 0 6px;
+  }
+  #bilgi {
+    font-size: 15px;
+    color: #cfe3dc;
+    margin: 4px 0;
+  }
+  .warn {
+    font-size: 12px;
+    color: #a8c7bc;
+    margin-top: 14px;
+    line-height: 1.4;
+  }
+</style>
+</head>
+<body>
+<a href="index.html" class="back-btn">← Ana sayfa</a>
+<h1>🧭 Kıble Bulucu</h1>
+<p class="desc">Telefonu yere paralel (düz) tut. Metalden ve mıknatıslı kılıftan uzak dur.</p>
+<button id="b">Kıbleyi Bul / Yenile</button>
+<div id="d"><div id="ok"><span>🕋</span></div></div>
+<p id="yon" aria-live="polite"></p>
+<p id="bilgi"></p>
+<p class="warn">Not: Pusula saparsa telefonu havada 8 (sekiz) çizer gibi yavaşça çevirerek kalibre et.</p>
+
+<script>
+const $=id=>document.getElementById(id);
+let kible=null, sapma=0, geldi=false, listening=false;
+
+function aci(la,lo){
+  const r=Math.PI/180, f=la*r, k=21.4225*r, d=(39.8262-lo)*r;
+  return (Math.atan2(Math.sin(d), Math.cos(f)*Math.tan(k)-Math.sin(f)*Math.cos(d))/r + 360) % 360;
+}
+
+function don(e){
+  let h=null;
+  if(typeof e.webkitCompassHeading==="number") h=e.webkitCompassHeading;
+  else if(e.absolute && e.alpha!==null) h=360-e.alpha;
+  else if(e.alpha!==null && !geldi) h=360-e.alpha;
+  if(h===null || kible===null) return;
+  geldi=true;
+  h=(h + ((screen.orientation && screen.orientation.angle) || 0) + sapma + 360) % 360;
+  const fark=((kible - h + 540) % 360) - 180;
+  $("ok").style.transform=`rotate(${fark}deg)`;
+  const t=Math.abs(fark)<5;
+  $("d").className=t?"tamam":"";
+  $("yon").textContent=t?"✅ Kıble tam karşında!":`${Math.round(Math.abs(fark))}° ${fark>0?"sağa":"sola"} dön`;
+}
+
+async function baslat(){
+  try{
+    if(window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission){
+      if(await DeviceOrientationEvent.requestPermission()!=="granted"){
+        $("yon").textContent="Pusula izni verilmedi.";
+        return;
+      }
+    }
+  }catch(x){
+    $("yon").textContent="Pusula izni alınamadı.";
+    return;
+  }
+  $("yon").textContent="Konum alınıyor…";
+  navigator.geolocation.getCurrentPosition(p=>{
+    const {latitude:la, longitude:lo}=p.coords;
+    kible=aci(la,lo);
+    sapma=(la>35.8 && la<42.2 && lo>25.6 && lo<44.9) ? 6 : 0;
+    $("bilgi").textContent=`Kıble açısı: kuzeyden saat yönünde ${Math.round(kible)}°`;
+    $("yon").textContent="Telefonu yavaşça çevir";
+    if(!listening){
+      listening=true;
+      addEventListener("deviceorientationabsolute", don);
+      addEventListener("deviceorientation", don);
+    }
+    setTimeout(()=>{
+      if(!geldi) $("yon").textContent="Bu cihazda pusula okunamadı. Yukarıdaki açıyı bir pusulayla kullan.";
+    }, 3500);
+  }, ()=>{
+    $("yon").textContent="Konum alınamadı. Lütfen konum iznini ve GPS'i aç.";
+  }, {enableHighAccuracy:true, timeout:15000});
+}
+
+$("b").onclick=baslat;
+baslat();
+</script>
+</body>
+</html>
