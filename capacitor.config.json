@@ -1,0 +1,9 @@
+{
+  "appId": "com.dinbilgievi.app",
+  "appName": "Din Bilgi Evi",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  }
+}
