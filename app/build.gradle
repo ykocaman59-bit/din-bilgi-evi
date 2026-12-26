@@ -1,1 +1,13 @@
-
+plugins { id 'com.android.application' version '8.13.0' }
+def key = new Properties()
+file("$rootDir/imza/keystore.properties").withInputStream { key.load(it) }
+base { archivesName = "din-bilgi-evi" }
+android {
+    namespace 'com.dinbilgievi.app'
+    compileSdk 36
+    defaultConfig { applicationId 'com.dinbilgievi.app'; minSdk 24; targetSdk 36; versionCode 3; versionName '1.2' }
+    signingConfigs { release {
+        storeFile file("$rootDir/imza/upload.jks"); storePassword key.password
+        keyAlias 'upload'; keyPassword key.password } }
+    buildTypes { release { signingConfig signingConfigs.release } }
+}
