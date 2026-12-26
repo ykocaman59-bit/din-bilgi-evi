@@ -100,11 +100,11 @@ public class MainActivity extends Activity implements SensorEventListener {
         gate.setBackgroundColor(0xff0b2a22);
         gate.setClickable(true);
         gate.setPadding(48, 48, 48, 48);
-        TextView text = new TextView(this);
-        text.setText("Uygulamayı kullanmak için konum izni vermelisin.\nKonum, namaz vakti ve kıble için kullanılır.");
-        text.setTextColor(0xffffffff);
-        text.setTextSize(20);
-        text.setGravity(Gravity.CENTER);
+        TextView gateText = new TextView(this);
+        gateText.setText("Uygulamayı kullanmak için konum izni vermelisin.\nKonum, namaz vakti ve kıble için kullanılır.");
+        gateText.setTextColor(0xffffffff);
+        gateText.setTextSize(20);
+        gateText.setGravity(Gravity.CENTER);
         Button allow = new Button(this);
         allow.setText("Konuma izin ver");
         allow.setOnClickListener(v -> {
@@ -115,7 +115,7 @@ public class MainActivity extends Activity implements SensorEventListener {
                 askLocation();
             }
         });
-        gate.addView(text);
+        gate.addView(gateText);
         gate.addView(allow);
         gate.setVisibility(View.GONE);
         root.addView(gate);
