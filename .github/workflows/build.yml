@@ -1,73 +1,18 @@
-name: Build Din Bilgi Evi APK and AAB
-
-on:
-  push:
-    branches: [ main, master ]
-  workflow_dispatch:
-
+name: APK ve AAB uret
+on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-
-      - name: Setup Java 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: 'temurin'
-          java-version: '17'
-
-      - name: Install dependencies & Add Android
-        run: |
-          npm install
-          if [ ! -d "android" ]; then
-            npx cap add android
-          fi
-          npx cap sync android
-
-      - name: Configure App Name, Permissions & Icon
-        run: |
-          # Set app name in strings.xml
-          sed -i 's/<string name="app_name">.*<\/string>/<string name="app_name">Din Bilgi Evi<\/string>/g' android/app/src/main/res/values/strings.xml
-          sed -i 's/<string name="title_activity_main">.*<\/string>/<string name="title_activity_main">Din Bilgi Evi<\/string>/g' android/app/src/main/res/values/strings.xml
-
-          # Add Location & Internet Permissions to AndroidManifest.xml
-          MANIFEST="android/app/src/main/AndroidManifest.xml"
-          if ! grep -q "ACCESS_FINE_LOCATION" "$MANIFEST"; then
-            sed -i '/<uses-permission android:name="android.permission.INTERNET"/a \    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />' "$MANIFEST"
-          fi
-
-          # Copy icon PNG to mipmap folders
-          if [ -f "resources/icon.png" ]; then
-            for dir in android/app/src/main/res/mipmap-*; do
-              cp resources/icon.png "$dir/ic_launcher.png"
-              cp resources/icon.png "$dir/ic_launcher_round.png"
-              cp resources/icon.png "$dir/ic_launcher_foreground.png" 2>/dev/null || true
-            done
-          fi
-
-      - name: Build APK and AAB
-        working-directory: android
-        run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug bundleRelease
-          mv app/build/outputs/apk/debug/app-debug.apk "app/build/outputs/apk/debug/Din-Bilgi-Evi.apk"
-          mv app/build/outputs/bundle/release/app-release.aab "app/build/outputs/bundle/release/Din-Bilgi-Evi.aab"
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: Din-Bilgi-Evi-APK
-          path: android/app/build/outputs/apk/debug/Din-Bilgi-Evi.apk
-
-      - name: Upload AAB
-        uses: actions/upload-artifact@v4
-        with:
-          name: Din-Bilgi-Evi-AAB
-          path: android/app/build/outputs/bundle/release/Din-Bilgi-Evi.aab
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.13' }
+      - run: gradle assembleRelease bundleRelease
+      - run: |
+          mkdir cikti
+          cp app/build/outputs/apk/release/*.apk cikti/din-bilgi-evi.apk
+          cp app/build/outputs/bundle/release/*.aab cikti/din-bilgi-evi.aab
+      - uses: actions/upload-artifact@v4
+        with: { name: din-bilgi-evi, path: cikti }
