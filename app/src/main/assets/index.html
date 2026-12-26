@@ -70,9 +70,10 @@ function makeQuestions(s){
 }
 let stopCompass=()=>{};
 function page(html){stopCompass();app.innerHTML=html;$('#back').hidden=false}
-function home(){stopCompass();$('#back').hidden=true;app.innerHTML='';
+function home(){stopCompass();window.onLocation=window.onLocationFail=null;window.Android?.cancelLocate();$('#back').hidden=true;app.innerHTML='';
  [['Elifba',elifba],['Namaz Vakti',times],['Kıble',qibla],['Kur’an Dinle',quran],['Cüz Dinle',juz],['Dini Bulmaca',quiz]].forEach(([t,f])=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>f().catch(()=>{app.innerHTML='Yüklenemedi. İnterneti ve konum iznini kontrol edip tekrar dene.'});app.append(b)})}
-const where=()=>new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(p=>ok(p.coords),no,{timeout:20000}));
+const where=()=>new Promise((ok,no)=>{if(!window.Android)return navigator.geolocation.getCurrentPosition(p=>ok(p.coords),no,{timeout:20000});
+ window.onLocation=(latitude,longitude)=>ok({latitude,longitude});window.onLocationFail=()=>no();Android.locate()});
 async function times(){page('Konum alınıyor…');const c=await where();
  const d=await get(`https://api.aladhan.com/v1/timings?latitude=${c.latitude}&longitude=${c.longitude}&method=13`);
  page('<h2>Bugünün vakitleri</h2><table>'+[['İmsak','Fajr'],['Güneş','Sunrise'],['Öğle','Dhuhr'],['İkindi','Asr'],['Akşam','Maghrib'],['Yatsı','Isha']].map(([a,k])=>`<tr><td>${a}</td><td>${d.timings[k]}</td></tr>`).join('')+'</table><small>Diyanet yöntemiyle hesaplanır; resmî takvimden birkaç dakika farklı olabilir.</small>')}
@@ -88,7 +89,8 @@ async function qibla(){page('Konum alınıyor…');const c=await where(),r=Math.
   const now=Math.abs(d)<(found?8:5);
   if(now&&!found)navigator.vibrate?.(200);found=now;
   $('#kaaba').style.visibility=found?'visible':'hidden';
-  $('#info').textContent=found?'Kıbleyi buldun!':d>0?'Sağa dön →':'← Sola dön'};
+  $('#info').textContent=found?'Kıbleyi buldun!':d>0?'Sağa dön →':'← Sola dön';
+  if(window.Android&&Android.compassAccuracy()<2)$('#info').textContent+=' ⚠️ Pusula hassas değil: telefonu havada 8 çizerek ayarla.'};
  const on=e=>{const h=e.webkitCompassHeading??(e.absolute&&e.alpha!=null?360-e.alpha:null);if(h!=null)update(h)};
  if(window.Android)window.setHeading=h=>update(h+dec);else addEventListener('deviceorientationabsolute',on);
  stopCompass=()=>{window.setHeading=null;removeEventListener('deviceorientationabsolute',on)};
