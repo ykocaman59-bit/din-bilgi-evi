@@ -4,6 +4,11 @@ import android.Manifest;
 import android.app.Activity;
 import android.content.pm.PackageManager;
 import android.hardware.*;
+import android.location.Location;
+import android.location.LocationListener;
+import android.location.LocationManager;
+import android.os.Handler;
+import android.os.Looper;
 import android.content.Intent;
 import android.net.Uri;
 import android.provider.Settings;
@@ -77,6 +82,81 @@ public class MainActivity extends Activity implements SensorEventListener {
                 .show();
     }
 
+    private LocationManager locations;
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private boolean wantLocation, locating;
+    private android.app.AlertDialog locationDialog;
+    private volatile int accuracy = 3;
+    private final Runnable useLast = this::useLastKnown;
+    private final Runnable giveUp = this::failLocation;
+    // Eski Android surumleri icin dort metodun da yazilmasi gerekir
+    private final LocationListener listener = new LocationListener() {
+        @Override public void onLocationChanged(Location l) { deliver(l); }
+        @Override public void onStatusChanged(String p, int status, Bundle extras) {}
+        @Override public void onProviderEnabled(String p) {}
+        @Override public void onProviderDisabled(String p) {}
+    };
+
+    private void startLocate() {
+        if (!wantLocation || locating || !hasLocation()) return;
+        if (!locations.isProviderEnabled(LocationManager.GPS_PROVIDER)
+                && !locations.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
+            if (locationDialog != null && locationDialog.isShowing()) return;
+            locationDialog = new android.app.AlertDialog.Builder(this)
+                    .setMessage("Telefonun konumu kapalı. Namaz vakti ve kıble için konumu aç.")
+                    .setCancelable(false)
+                    .setPositiveButton("Konumu aç", (d, w) ->
+                            startActivity(new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)))
+                    .setNegativeButton("Vazgeç", (d, w) -> failLocation())
+                    .show();
+            return;
+        }
+        locating = true;
+        for (String provider : locations.getProviders(true)) {
+            if (LocationManager.PASSIVE_PROVIDER.equals(provider)) continue;
+            try {
+                locations.requestLocationUpdates(provider, 0, 0, listener, Looper.getMainLooper());
+            } catch (SecurityException | IllegalArgumentException e) {
+                // bu kaynak kullanilamiyor, digerleri denenir
+            }
+        }
+        handler.postDelayed(useLast, 8000);
+        handler.postDelayed(giveUp, 25000);
+    }
+
+    private void useLastKnown() {
+        Location best = null;
+        for (String provider : locations.getProviders(true)) {
+            try {
+                Location l = locations.getLastKnownLocation(provider);
+                if (l != null && (best == null || l.getTime() > best.getTime())) best = l;
+            } catch (SecurityException e) {
+                // izin bu kaynak icin yeterli degil
+            }
+        }
+        if (best != null) deliver(best);
+    }
+
+    private void stopUpdates() {
+        locating = false;
+        handler.removeCallbacks(useLast);
+        handler.removeCallbacks(giveUp);
+        locations.removeUpdates(listener);
+    }
+
+    private void deliver(Location l) {
+        if (!wantLocation) return;
+        wantLocation = false;
+        stopUpdates();
+        web.evaluateJavascript("window.onLocation&&window.onLocation(" + l.getLatitude() + "," + l.getLongitude() + ")", null);
+    }
+
+    private void failLocation() {
+        wantLocation = false;
+        stopUpdates();
+        web.evaluateJavascript("window.onLocationFail&&window.onLocationFail()", null);
+    }
+
     private void updateGate() {
         gate.setVisibility(asked && !hasLocation() ? View.VISIBLE : View.GONE);
     }
@@ -85,6 +165,7 @@ public class MainActivity extends Activity implements SensorEventListener {
         super.onCreate(state);
         sensors = (SensorManager) getSystemService(SENSOR_SERVICE);
         compass = sensors.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR);
+        locations = (LocationManager) getSystemService(LOCATION_SERVICE);
         web = new WebView(this);
         web.setBackgroundColor(0xff0b2a22);
         FrameLayout root = new FrameLayout(this);
@@ -165,6 +246,13 @@ public class MainActivity extends Activity implements SensorEventListener {
         @JavascriptInterface public void letter(int number, String name) {
             runOnUiThread(() -> playLetter(number, name));
         }
+        @JavascriptInterface public void locate() {
+            runOnUiThread(() -> { wantLocation = true; startLocate(); });
+        }
+        @JavascriptInterface public void cancelLocate() {
+            runOnUiThread(() -> { wantLocation = false; stopUpdates(); });
+        }
+        @JavascriptInterface public int compassAccuracy() { return accuracy; }
         @JavascriptInterface public boolean hasCompass() { return compass != null; }
         @JavascriptInterface public float declination(double lat, double lon) {
             return new GeomagneticField((float) lat, (float) lon, 0, System.currentTimeMillis()).getDeclination();
@@ -177,6 +265,7 @@ public class MainActivity extends Activity implements SensorEventListener {
             blocked = r.length > 0 && !hasLocation()
                     && !shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_COARSE_LOCATION);
             updateGate();
+            startLocate();
             return;
         }
         if (geo == null) return;
@@ -191,10 +280,14 @@ public class MainActivity extends Activity implements SensorEventListener {
         updateGate();
         if (tts != null) checkVoice();
         if (compass != null) sensors.registerListener(this, compass, SensorManager.SENSOR_DELAY_UI);
+        Sensor magnet = sensors.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD);
+        if (magnet != null) sensors.registerListener(this, magnet, SensorManager.SENSOR_DELAY_UI);
+        startLocate();
     }
 
     @Override protected void onPause() {
         sensors.unregisterListener(this);
+        stopUpdates();
         web.onPause();
         super.onPause();
     }
@@ -206,6 +299,10 @@ public class MainActivity extends Activity implements SensorEventListener {
     }
 
     @Override public void onSensorChanged(SensorEvent e) {
+        if (e.sensor.getType() == Sensor.TYPE_MAGNETIC_FIELD) {
+            accuracy = e.accuracy;
+            return;
+        }
         long now = System.currentTimeMillis();
         if (now - last < 60) return;
         last = now;
