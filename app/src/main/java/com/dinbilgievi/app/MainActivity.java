@@ -50,6 +50,11 @@ public class MainActivity extends Activity implements SensorEventListener {
     private android.media.MediaPlayer player;
     private boolean voiceAsked;
 
+    // Harflerin Arapca adlari (1 = Elif ... 29 = Ye)
+    private static final String[] ARAPCA = ("أَلِفْ,بَاءْ,تَاءْ,ثَاءْ,جِيمْ,حَاءْ,خَاءْ,دَالْ,ذَالْ,رَاءْ,"
+            + "زَايْ,سِينْ,شِينْ,صَادْ,ضَادْ,طَاءْ,ظَاءْ,عَيْنْ,غَيْنْ,فَاءْ,"
+            + "قَافْ,كَافْ,لَامْ,مِيمْ,نُونْ,وَاوْ,هَاءْ,لَامْ أَلِفْ,يَاءْ").split(",");
+
     private void checkVoice() {
         voiceReady = tts.setLanguage(new Locale("tr", "TR")) >= TextToSpeech.LANG_AVAILABLE;
     }
@@ -66,11 +71,14 @@ public class MainActivity extends Activity implements SensorEventListener {
         } catch (java.io.IOException e) {
             // kayit yok
         }
-        if (voiceReady && tts.speak(name, TextToSpeech.QUEUE_FLUSH, null, "harf") == TextToSpeech.SUCCESS) return;
+        if (tts.setLanguage(new Locale("ar")) >= TextToSpeech.LANG_AVAILABLE) {
+            tts.setSpeechRate(0.7f);
+            if (tts.speak(ARAPCA[number - 1], TextToSpeech.QUEUE_FLUSH, null, "harf") == TextToSpeech.SUCCESS) return;
+        }
         if (voiceAsked) return;
         voiceAsked = true;
         new android.app.AlertDialog.Builder(this)
-                .setMessage("Harfleri sesli duymak için telefonda Türkçe konuşma sesi gerekiyor.")
+                .setMessage("Harfleri doğru duymak için telefona Arapça konuşma sesini indirmelisin.")
                 .setPositiveButton("Ses ayarlarını aç", (d, w) -> {
                     try {
                         startActivity(new Intent("com.android.settings.TTS_SETTINGS"));
@@ -241,7 +249,11 @@ public class MainActivity extends Activity implements SensorEventListener {
 
     public class Bridge {
         @JavascriptInterface public void speak(String t) {
-            if (voiceReady) tts.speak(t, TextToSpeech.QUEUE_FLUSH, null, "harf");
+            runOnUiThread(() -> {
+                checkVoice();
+                tts.setSpeechRate(1f);
+                if (voiceReady) tts.speak(t, TextToSpeech.QUEUE_FLUSH, null, "soz");
+            });
         }
         @JavascriptInterface public void letter(int number, String name) {
             runOnUiThread(() -> playLetter(number, name));
