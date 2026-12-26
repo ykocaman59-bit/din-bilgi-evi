@@ -1,1 +1,135 @@
-
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Din Bilgi Evi</title>
+<style>body{margin:0 auto;max-width:600px;padding:16px;font:17px system-ui;background:#0b2a22;color:#fff;text-align:center}h1{color:#e8c76a}button,select{display:block;width:100%;margin:8px 0;padding:14px;border-radius:12px;border:1px solid #e8c76a;background:#12402f;color:#fff;font:inherit}button.ok{background:#1f8a4c}button.no{background:#a33}table{width:100%}td{padding:8px;border-bottom:1px solid #2c5c49}audio{width:100%}#arrow{font-size:110px;color:#e8c76a;line-height:1;padding-top:10px}
+#dial{width:240px;height:240px;margin:auto;border:4px solid #e8c76a;border-radius:50%;position:relative}#arrow{position:absolute;inset:0;transition:transform .15s linear}
+#kaaba{width:110px;height:100px;margin:16px auto;background:#111;border:2px solid #e8c76a;border-radius:4px;visibility:hidden;position:relative}#kaaba:before{content:"";position:absolute;left:0;right:0;top:22px;height:12px;background:#e8c76a}#kaaba:after{content:"";position:absolute;bottom:0;left:64px;width:22px;height:42px;background:#e8c76a}
+#big{background:#fff8e1;color:#0b2a22;border-radius:18px;font:130px/1.6 serif;margin:8px 0}#harf{font-size:26px;margin:6px}#grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;direction:rtl}#grid button{margin:0;padding:4px 0;font:34px/1.6 serif}
+#splash{position:fixed;inset:0;background:#0b2a22;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9;animation:out .5s 2.2s forwards}#splash svg{width:170px;animation:in 1.2s cubic-bezier(.2,1.5,.4,1) both}#splash b{color:#e8c76a;font-size:30px;margin-top:18px;animation:in 1s .6s both}@keyframes in{from{opacity:0;transform:scale(.3)}}@keyframes out{to{opacity:0;visibility:hidden}}</style></head><body>
+<div id="splash"><svg viewBox="0 0 108 108"><rect width="108" height="108" rx="24" fill="#12402f"/><path d="M25 51 54 27l29 24" fill="none" stroke="#e8c76a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M29 57q14-6 25 5 11-11 25-5v23q-14-5-25 4-11-9-25-4z" fill="#fff"/><path d="M54 62v22" stroke="#12402f" stroke-width="3"/><path d="M58 13a8 8 0 1 0 0 15 10 10 0 0 1 0-15z" fill="#e8c76a"/></svg><b>Din Bilgi Evi</b></div>
+<h1>🕌 Din Bilgi Evi</h1><button id="back" hidden>← Ana sayfa</button><main id="app"></main>
+<script>
+const $=s=>document.querySelector(s),app=$('#app');
+const names='Fâtiha,Bakara,Âl-i İmrân,Nisâ,Mâide,En’âm,A’râf,Enfâl,Tevbe,Yûnus,Hûd,Yûsuf,Ra’d,İbrâhîm,Hicr,Nahl,İsrâ,Kehf,Meryem,Tâhâ,Enbiyâ,Hac,Mü’minûn,Nûr,Furkân,Şuarâ,Neml,Kasas,Ankebût,Rûm,Lokmân,Secde,Ahzâb,Sebe’,Fâtır,Yâsîn,Sâffât,Sâd,Zümer,Mü’min,Fussilet,Şûrâ,Zuhruf,Duhân,Câsiye,Ahkâf,Muhammed,Fetih,Hucurât,Kâf,Zâriyât,Tûr,Necm,Kamer,Rahmân,Vâkıa,Hadîd,Mücâdele,Haşr,Mümtehine,Saf,Cuma,Münâfikûn,Teğâbün,Talâk,Tahrîm,Mülk,Kalem,Hâkka,Meâric,Nûh,Cin,Müzzemmil,Müddessir,Kıyâme,İnsân,Mürselât,Nebe’,Nâziât,Abese,Tekvîr,İnfitâr,Mutaffifîn,İnşikâk,Burûc,Târık,A’lâ,Gâşiye,Fecr,Beled,Şems,Leyl,Duhâ,İnşirâh,Tîn,Alak,Kadir,Beyyine,Zilzâl,Âdiyât,Kâria,Tekâsür,Asr,Hümeze,Fîl,Kureyş,Mâûn,Kevser,Kâfirûn,Nasr,Tebbet,İhlâs,Felak,Nâs'.split(',');
+const general=`İslam'ın şartı kaçtır?|5|4|6|7
+İmanın şartı kaçtır?|6|5|4|7
+Günde kaç vakit farz namaz vardır?|5|3|4|6
+Oruç hangi ayda farzdır?|Ramazan|Şaban|Recep|Muharrem
+Kur'an kaç sureden oluşur?|114|104|124|99
+Kur'an kaç cüzdür?|30|20|40|60
+İlk peygamber kimdir?|Hz. Âdem|Hz. Nûh|Hz. İbrâhîm|Hz. İdrîs
+Son peygamber kimdir?|Hz. Muhammed|Hz. Îsâ|Hz. Mûsâ|Hz. Yahyâ
+Kur'an hangi dilde indirilmiştir?|Arapça|İbranice|Farsça|Süryanice
+Müslümanların kıblesi neresidir?|Kâbe|Mescid-i Nebevî|Mescid-i Aksâ|Sevr Mağarası
+Tevrat hangi peygambere verildi?|Hz. Mûsâ|Hz. Dâvûd|Hz. Îsâ|Hz. İbrâhîm
+Zebur hangi peygambere verildi?|Hz. Dâvûd|Hz. Mûsâ|Hz. Süleyman|Hz. Îsâ
+İncil hangi peygambere verildi?|Hz. Îsâ|Hz. Mûsâ|Hz. Dâvûd|Hz. Yahyâ
+Vahiy getiren melek hangisidir?|Cebrâil|Mîkâil|İsrâfil|Azrâil
+Sûra üfleyecek melek hangisidir?|İsrâfil|Cebrâil|Mîkâil|Münker
+Peygamberimiz hangi şehirde doğdu?|Mekke|Medine|Tâif|Kudüs
+Peygamberimizin annesinin adı nedir?|Âmine|Hatice|Halîme|Fâtıma
+Peygamberimizin babasının adı nedir?|Abdullah|Abdülmuttalib|Ebû Tâlib|Hamza
+Peygamberimizin sütannesi kimdir?|Halîme|Âmine|Ümmü Eymen|Safiyye
+İlk halife kimdir?|Hz. Ebû Bekir|Hz. Ömer|Hz. Osman|Hz. Ali
+İkinci halife kimdir?|Hz. Ömer|Hz. Ebû Bekir|Hz. Ali|Hz. Osman
+Üçüncü halife kimdir?|Hz. Osman|Hz. Ömer|Hz. Ali|Hz. Hamza
+Dördüncü halife kimdir?|Hz. Ali|Hz. Osman|Hz. Ömer|Hz. Bilâl
+İlk müezzin kimdir?|Hz. Bilâl|Hz. Ali|Hz. Zeyd|Hz. Enes
+Zekât oranı para için genellikle kaçtır?|Kırkta bir|Onda bir|Yirmide bir|Beşte bir
+Hac hangi ayda yapılır?|Zilhicce|Ramazan|Şevval|Safer
+Kadir Gecesi hangi aydadır?|Ramazan|Recep|Şaban|Muharrem
+Hicret nereden nereye yapıldı?|Mekke'den Medine'ye|Medine'den Mekke'ye|Mekke'den Tâif'e|Medine'den Kudüs'e
+Gemi yapmasıyla bilinen peygamber kimdir?|Hz. Nûh|Hz. Hûd|Hz. Yûnus|Hz. Lût
+Balığın yuttuğu peygamber kimdir?|Hz. Yûnus|Hz. Eyyûb|Hz. Yûsuf|Hz. Sâlih
+Sabrıyla bilinen peygamber kimdir?|Hz. Eyyûb|Hz. Zekeriyyâ|Hz. Şuayb|Hz. Hârûn
+Kâbe'yi oğluyla yükselten peygamber kimdir?|Hz. İbrâhîm|Hz. Âdem|Hz. Yâkûb|Hz. Mûsâ
+Sabah namazının farzı kaç rekâttır?|2|3|4|1
+Öğle namazının farzı kaç rekâttır?|4|2|3|6
+Akşam namazının farzı kaç rekâttır?|3|2|4|5
+Yatsı namazının farzı kaç rekâttır?|4|2|3|5
+Abdestin Hanefî mezhebine göre farzı kaçtır?|4|3|5|6
+Guslün Hanefî mezhebine göre farzı kaçtır?|3|2|4|5
+Teyemmüm neyle yapılır?|Temiz toprak|Gül suyu|Yaprak|Kumaş
+Besmelesiz başlayan sure hangisidir?|Tevbe|Enfâl|Yâsîn|Mülk
+Kur'an'ın en uzun suresi hangisidir?|Bakara|Nisâ|Âl-i İmrân|A’râf
+Kur'an'ın en kısa suresi hangisidir?|Kevser|İhlâs|Asr|Nasr
+İlk inen ayetler hangi suredendir?|Alak|Fâtiha|Müddessir|Kalem
+İlk vahiy nerede geldi?|Hira Mağarası|Sevr Mağarası|Arafat|Uhud
+Ramazan ayı sonunda hangi bayram kutlanır?|Ramazan Bayramı|Kurban Bayramı|Mevlid|Aşure`.split('\n').map(l=>{const [q,...o]=l.split('|');return{q,o}});
+const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const get=async u=>{const r=await fetch(u);if(!r.ok)throw 0;return (await r.json()).data};
+function makeQuestions(s){
+ const out=[...general],all=s.map((x,i)=>i);
+ const pick=(c,ok)=>[c,...mix([...new Set(ok)].filter(v=>v!==c)).slice(0,3)];
+ s.forEach((x,i)=>{const n=names[i]+' suresi';
+  out.push({q:n+' Kur’an’da kaçıncı suredir?',o:pick(i+1,all.map(j=>j+1))});
+  out.push({q:(i+1)+'. sure hangisidir?',o:pick(names[i],names)});
+  out.push({q:n+' kaç ayettir?',o:pick(x.numberOfAyahs,s.map(y=>y.numberOfAyahs))});
+  const m=x.revelationType,place=m==='Meccan'?'Mekke':'Medine';
+  out.push({q:`Hangisi ${place} döneminde inmiştir? (${i+1}. soru grubu)`,o:pick(names[i],names.filter((_,j)=>s[j].revelationType!==m))});
+ });
+ return out;
+}
+let stopCompass=()=>{};
+function page(html){stopCompass();app.innerHTML=html;$('#back').hidden=false}
+function home(){stopCompass();$('#back').hidden=true;app.innerHTML='';
+ [['Elifba',elifba],['Namaz Vakti',times],['Kıble',qibla],['Kur’an Dinle',quran],['Cüz Dinle',juz],['Dini Bulmaca',quiz]].forEach(([t,f])=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>f().catch(()=>{app.innerHTML='Yüklenemedi. İnterneti ve konum iznini kontrol edip tekrar dene.'});app.append(b)})}
+const where=()=>new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(p=>ok(p.coords),no,{timeout:20000}));
+async function times(){page('Konum alınıyor…');const c=await where();
+ const d=await get(`https://api.aladhan.com/v1/timings?latitude=${c.latitude}&longitude=${c.longitude}&method=13`);
+ page('<h2>Bugünün vakitleri</h2><table>'+[['İmsak','Fajr'],['Güneş','Sunrise'],['Öğle','Dhuhr'],['İkindi','Asr'],['Akşam','Maghrib'],['Yatsı','Isha']].map(([a,k])=>`<tr><td>${a}</td><td>${d.timings[k]}</td></tr>`).join('')+'</table><small>Diyanet yöntemiyle hesaplanır; resmî takvimden birkaç dakika farklı olabilir.</small>')}
+async function qibla(){page('Konum alınıyor…');const c=await where(),r=Math.PI/180;
+ const f=c.latitude*r,k=21.4225*r,dl=(39.8262-c.longitude)*r;
+ const q=(Math.atan2(Math.sin(dl),Math.cos(f)*Math.tan(k)-Math.sin(f)*Math.cos(dl))/r+360)%360;
+ page(`<h2>Kıble Pusulası</h2><div id="dial"><div id="arrow">⬆</div></div><div id="kaaba"></div><p id="info">Pusula bekleniyor… Telefonu yere paralel tut.</p><small>Kıble açısı: ${q.toFixed(0)}°. Metal ve mıknatıstan uzak dur; gerekirse telefonu havada 8 çizerek ayarla.</small>`);
+ const dec=window.Android?Android.declination(c.latitude,c.longitude):0;
+ let turn=null,found=false;
+ const update=h=>{const d=((q-h)%360+540)%360-180;
+  if(turn===null)turn=d;else turn+=(((d-turn)%360+540)%360-180)*.25;
+  $('#arrow').style.transform=`rotate(${turn}deg)`;
+  const now=Math.abs(d)<(found?8:5);
+  if(now&&!found)navigator.vibrate?.(200);found=now;
+  $('#kaaba').style.visibility=found?'visible':'hidden';
+  $('#info').textContent=found?'Kıbleyi buldun!':d>0?'Sağa dön →':'← Sola dön'};
+ const on=e=>{const h=e.webkitCompassHeading??(e.absolute&&e.alpha!=null?360-e.alpha:null);if(h!=null)update(h)};
+ if(window.Android)window.setHeading=h=>update(h+dec);else addEventListener('deviceorientationabsolute',on);
+ stopCompass=()=>{window.setHeading=null;removeEventListener('deviceorientationabsolute',on)};
+ if(window.Android&&!Android.hasCompass())$('#info').textContent='Bu telefonda pusula sensörü yok.'}
+const harfler='ا Elif,ب Be,ت Te,ث Se,ج Cim,ح Ha,خ Hı,د Dal,ذ Zel,ر Ra,ز Ze,س Sin,ش Şın,ص Sad,ض Dad,ط Tı,ظ Zı,ع Ayn,غ Ğayn,ف Fe,ق Kaf,ك Kef,ل Lam,م Mim,ن Nun,و Vav,ه He,لا Lamelif,ي Ye'.split(',').map(x=>x.split(' '));
+const say=t=>{if(window.Android)Android.speak(t);else if(window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='tr-TR';speechSynthesis.speak(u)}};
+let ac;
+function tone(ok){ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+ (ok?[523,659,784]:[220,160]).forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*(ok?.12:.22);
+  o.type=ok?'sine':'square';o.frequency.value=f;g.gain.setValueAtTime(ok?.3:.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.25)})}
+const okunus=i=>harfler[i][1]==='Lamelif'?'Lam elif':harfler[i][1];
+const harfSesi=i=>window.Android?Android.letter(i+1,okunus(i)):say(okunus(i));
+async function elifba(){page('<h2>Elifba</h2><div id="big"></div><p id="harf"></p><p id="info" aria-live="polite"></p><button id="game">🎯 Oyun: Harfi Bul</button><div id="grid"></div>');
+ let target=null,wait=false,timer;
+ const show=i=>{$('#big').textContent=harfler[i][0];$('#harf').textContent=harfler[i][1]};
+ const ask=()=>{let n;do n=Math.floor(Math.random()*harfler.length);while(n===target);target=n;wait=false;show(n);$('#info').textContent=`${harfler[n][1]} harfini bul!`;harfSesi(n)};
+ $('#game').onclick=()=>{clearTimeout(timer);if(target===null){$('#game').textContent='Oyunu Bitir';ask()}else{target=null;wait=false;$('#game').textContent='🎯 Oyun: Harfi Bul';$('#info').textContent='';show(0)}scrollTo(0,0)};
+ harfler.forEach(([h],i)=>{const b=document.createElement('button');b.textContent=h;b.onclick=()=>{
+  if(target===null){show(i);harfSesi(i);scrollTo(0,0);return}if(wait)return;
+  if(i===target){wait=true;$('#info').textContent='✅ Aferin, doğru!';tone(true);say('Aferin, doğru!');timer=setTimeout(()=>{if($('#grid'))ask()},2200)}else{$('#info').textContent='❌ Yanlış, tekrar deneyin.';tone(false);say('Yanlış, tekrar deneyin.')}
+  scrollTo(0,0)};$('#grid').append(b)});
+ show(0)}
+function list(title,labels){page(`<h2>${title}</h2><select id="sel"><option value="">Seç…</option>${labels.map((l,i)=>`<option value="${i+1}">${l}</option>`).join('')}</select><audio id="au" controls></audio><p id="info"></p>`)}
+const play=u=>{$('#au').src=u;$('#au').play().catch(()=>{})};
+async function quran(){list('Kur’an Dinle',names.map((n,i)=>i+1+'. '+n));
+ $('#sel').onchange=e=>{if(e.target.value)play(`https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/${e.target.value}.mp3`)};
+ $('#au').onerror=()=>$('#info').textContent='Ses yüklenemedi, interneti kontrol et.'}
+async function juz(){list('Cüz Dinle',Array.from({length:30},(_,i)=>i+1+'. Cüz'));
+ $('#sel').onchange=async e=>{const n=e.target.value;if(!n)return;const au=$('#au'),info=$('#info');au.pause();info.textContent='Yükleniyor…';
+  try{const a=(await get(`https://api.alquran.cloud/v1/juz/${n}/ar.alafasy`)).ayahs;if($('#sel')?.value!==n)return;let i=0;
+   const next=()=>{info.textContent=`Ayet ${i+1} / ${a.length}`;play(a[i].audio)};au.onended=()=>{if(++i<a.length)next()};next()}
+  catch(x){info.textContent='Cüz yüklenemedi.'}}}
+let bank;
+async function quiz(){page('Sorular hazırlanıyor…');bank=bank||mix(makeQuestions(await get('https://api.alquran.cloud/v1/surah')));
+ let i=0,score=0;
+ const show=()=>{if(i>=bank.length)return page(`<h2>Bitti: ${score} / ${bank.length}</h2>`);
+  const {q,o}=bank[i];page(`<p>Soru ${i+1} / ${bank.length} · Doğru: ${score}</p><h3>${q.replace(/ \(\d+\. soru grubu\)/,'')}</h3>`);
+  let done=false;const opts=mix([...o]);
+  const bs=opts.map((v,j)=>{const b=document.createElement('button');b.textContent='ABCD'[j]+') '+v;b.onclick=()=>{if(done)return;done=true;const ok=v===o[0];if(ok)score++;else b.className='no';bs[opts.indexOf(o[0])].className='ok';const n=document.createElement('button');n.textContent='Sonraki →';n.onclick=()=>{i++;show()};app.append(n)};app.append(b);return b})};
+ show()}
+window.goBack=()=>{if($('#back').hidden)return false;$('#back').click();return true};
+setTimeout(()=>$('#splash').remove(),2800);
+$('#back').onclick=()=>{document.querySelector('audio')?.pause();home()};home();
+</script></body></html>
