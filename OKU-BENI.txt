@@ -1,0 +1,15 @@
+APK ve AAB NASIL ALINIR
+A) GitHub (bilgisayara program kurmadan)
+ 1. github.com'da PRIVATE (gizli) bir depo aç.
+ 2. Bu klasörün İÇİNDEKİLERİ yükle (.github klasörü dahil; gizli klasördür).
+ 3. Actions sekmesi > "APK ve AAB uret" > Run workflow.
+ 4. Bitince alttaki "din-bilgi-evi" dosyasını indir: içinde .apk ve .aab var.
+B) Android Studio
+ Klasörü aç > Build > Generate App Bundles or APKs.
+
+ÖNEMLİ
+- imza/ klasörünü yedekle ve kimseyle paylaşma. Play güncellemeleri bu anahtarla imzalanır.
+- Eski app-debug sürümü telefonda kalır; onu kaldırabilirsin.
+- Her Play güncellemesinde app/build.gradle içindeki versionCode'u 1 artır.
+- Play Store için gizlilik politikası (konum kullanılıyor) ve ekran görüntüleri gerekir.
+- Uygulama ikonu: play-store/ikon-512.png
